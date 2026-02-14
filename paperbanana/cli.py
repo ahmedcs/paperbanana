@@ -31,7 +31,7 @@ def generate(
     ),
     output: Optional[str] = typer.Option(None, "--output", "-o", help="Output image path"),
     vlm_provider: Optional[str] = typer.Option(
-        None, "--vlm-provider", help="VLM provider (gemini)"
+        None, "--vlm-provider", help="VLM provider (default: ollama)"
     ),
     vlm_model: Optional[str] = typer.Option(None, "--vlm-model", help="VLM model name"),
     image_provider: Optional[str] = typer.Option(
@@ -117,7 +117,7 @@ def plot(
     data: str = typer.Option(..., "--data", "-d", help="Path to data file (CSV or JSON)"),
     intent: str = typer.Option(..., "--intent", help="Communicative intent for the plot"),
     output: Optional[str] = typer.Option(None, "--output", "-o", help="Output image path"),
-    vlm_provider: str = typer.Option("gemini", "--vlm-provider", help="VLM provider"),
+    vlm_provider: str = typer.Option("ollama", "--vlm-provider", help="VLM provider"),
     iterations: int = typer.Option(3, "--iterations", "-n", help="Number of refinement iterations"),
 ):
     """Generate a statistical plot from data."""
@@ -180,34 +180,26 @@ def plot(
 
 @app.command()
 def setup():
-    """Interactive setup wizard — get generating in 2 minutes with FREE APIs."""
+    """Interactive setup wizard for Ollama defaults."""
     console.print(
         Panel.fit(
             "[bold]Welcome to PaperBanana Setup[/bold]\n\n"
-            "We'll set up FREE API keys so you can start generating diagrams.",
+            "We'll configure Ollama for VLM and image generation.",
             border_style="yellow",
         )
     )
 
-    console.print("\n[bold]Step 1: Google Gemini API Key[/bold] (FREE, no credit card)")
-    console.print("This powers the AI agents that plan and critique your diagrams.\n")
-
-    import webbrowser
-
-    open_browser = Prompt.ask(
-        "Open browser to get a free Gemini API key?",
-        choices=["y", "n"],
-        default="y",
-    )
-    if open_browser == "y":
-        webbrowser.open("https://makersuite.google.com/app/apikey")
-
-    gemini_key = Prompt.ask("\nPaste your Gemini API key")
+    console.print("\n[bold]Step 1: Ollama Base URL[/bold]")
+    console.print("Default is a local/remote Ollama daemon at http://localhost:11434\n")
+    ollama_base_url = Prompt.ask("Ollama base URL", default="http://localhost:11434")
+    console.print("\n[bold]Step 2: Ollama API Key (optional)[/bold]")
+    ollama_key = Prompt.ask("Ollama API key", default="")
 
     # Save to .env
     env_path = Path(".env")
     lines = []
-    lines.append(f"GOOGLE_API_KEY={gemini_key}")
+    lines.append(f"OLLAMA_BASE_URL={ollama_base_url}")
+    lines.append(f"OLLAMA_API_KEY={ollama_key}")
 
     env_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
@@ -226,7 +218,7 @@ def evaluate(
     caption: str = typer.Option(..., "--caption", "-c", help="Figure caption"),
     reference: str = typer.Option(..., "--reference", "-r", help="Path to human reference image"),
     vlm_provider: str = typer.Option(
-        "gemini", "--vlm-provider", help="VLM provider for evaluation"
+        "ollama", "--vlm-provider", help="VLM provider for evaluation"
     ),
 ):
     """Evaluate a generated diagram vs human reference (comparative)."""

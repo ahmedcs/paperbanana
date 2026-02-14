@@ -1,0 +1,9 @@
+# Ollama Image Generation Provider
+type: ollama
+priority: 1
+capabilities:
+  - text_to_image
+config:
+  model: x/z-image-turbo
+  base_url: ${OLLAMA_BASE_URL}
+  api_key: ${OLLAMA_API_KEY}

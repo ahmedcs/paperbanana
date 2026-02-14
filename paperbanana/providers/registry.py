@@ -26,6 +26,14 @@ class ProviderRegistry:
                 api_key=settings.google_api_key,
                 model=settings.vlm_model,
             )
+        elif provider == "ollama":
+            from paperbanana.providers.vlm.ollama import OllamaVLM
+
+            return OllamaVLM(
+                base_url=settings.ollama_base_url,
+                api_key=settings.ollama_api_key,
+                model=settings.vlm_model,
+            )
         elif provider == "openrouter":
             from paperbanana.providers.vlm.openrouter import OpenRouterVLM
 
@@ -33,8 +41,18 @@ class ProviderRegistry:
                 api_key=settings.openrouter_api_key,
                 model=settings.vlm_model,
             )
+        elif provider == "openai":
+            from paperbanana.providers.vlm.openai import OpenAIVLM
+
+            return OpenAIVLM(
+                api_key=settings.openai_api_key,
+                model=settings.vlm_model,
+                base_url=settings.openai_base_url,
+            )
         else:
-            raise ValueError(f"Unknown VLM provider: {provider}. Available: gemini, openrouter")
+            raise ValueError(
+                f"Unknown VLM provider: {provider}. Available: gemini, ollama, openrouter, openai"
+            )
 
     @staticmethod
     def create_image_gen(settings: Settings) -> ImageGenProvider:
@@ -49,6 +67,14 @@ class ProviderRegistry:
                 api_key=settings.google_api_key,
                 model=settings.image_model,
             )
+        elif provider == "ollama":
+            from paperbanana.providers.image_gen.ollama import OllamaImageGen
+
+            return OllamaImageGen(
+                base_url=settings.ollama_base_url,
+                api_key=settings.ollama_api_key,
+                model=settings.image_model,
+            )
         elif provider == "openrouter_imagen":
             from paperbanana.providers.image_gen.openrouter_imagen import OpenRouterImageGen
 
@@ -56,7 +82,16 @@ class ProviderRegistry:
                 api_key=settings.openrouter_api_key,
                 model=settings.image_model,
             )
+        elif provider == "openai_image":
+            from paperbanana.providers.image_gen.openai_image import OpenAIImageGen
+
+            return OpenAIImageGen(
+                api_key=settings.openai_api_key,
+                model=settings.image_model,
+                base_url=settings.openai_base_url,
+            )
         else:
             raise ValueError(
-                f"Unknown image provider: {provider}. Available: google_imagen, openrouter_imagen"
+                "Unknown image provider: "
+                f"{provider}. Available: google_imagen, ollama, openrouter_imagen, openai_image"
             )

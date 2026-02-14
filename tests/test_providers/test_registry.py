@@ -20,6 +20,30 @@ def test_create_gemini_vlm():
     assert vlm.model_name == "gemini-2.0-flash"
 
 
+def test_create_ollama_vlm():
+    """Test creating an Ollama VLM provider."""
+    settings = Settings(
+        vlm_provider="ollama",
+        vlm_model="llama3.2-vision:11b",
+        ollama_base_url="http://localhost:11434",
+    )
+    vlm = ProviderRegistry.create_vlm(settings)
+    assert vlm.name == "ollama"
+    assert vlm.model_name == "llama3.2-vision:11b"
+
+
+def test_create_openai_vlm():
+    """Test creating an OpenAI VLM provider."""
+    settings = Settings(
+        vlm_provider="openai",
+        vlm_model="gpt-4.1-mini",
+        openai_api_key="test-key",
+    )
+    vlm = ProviderRegistry.create_vlm(settings)
+    assert vlm.name == "openai"
+    assert vlm.model_name == "gpt-4.1-mini"
+
+
 def test_create_google_imagen_gen():
     """Test creating a Google Imagen image gen provider."""
     settings = Settings(
@@ -28,6 +52,30 @@ def test_create_google_imagen_gen():
     )
     gen = ProviderRegistry.create_image_gen(settings)
     assert gen.name == "google_imagen"
+
+
+def test_create_ollama_image_gen():
+    """Test creating an Ollama image gen provider."""
+    settings = Settings(
+        image_provider="ollama",
+        image_model="x/z-image-turbo",
+        ollama_base_url="http://localhost:11434",
+    )
+    gen = ProviderRegistry.create_image_gen(settings)
+    assert gen.name == "ollama"
+    assert gen.model_name == "x/z-image-turbo"
+
+
+def test_create_openai_image_gen():
+    """Test creating an OpenAI image generation provider."""
+    settings = Settings(
+        image_provider="openai_image",
+        image_model="gpt-image-1",
+        openai_api_key="test-key",
+    )
+    gen = ProviderRegistry.create_image_gen(settings)
+    assert gen.name == "openai_image"
+    assert gen.model_name == "gpt-image-1"
 
 
 def test_unknown_vlm_provider_raises():

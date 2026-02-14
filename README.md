@@ -18,7 +18,7 @@
         <br/>
         <a href="https://pydantic.dev"><img src="https://img.shields.io/badge/Pydantic-v2-e92063?logo=pydantic&logoColor=white" alt="Pydantic v2"/></a>
         <a href="https://typer.tiangolo.com"><img src="https://img.shields.io/badge/CLI-Typer-009688?logo=gnubash&logoColor=white" alt="Typer"/></a>
-        <a href="https://ai.google.dev/"><img src="https://img.shields.io/badge/Gemini-Free%20Tier-4285F4?logo=google&logoColor=white" alt="Gemini Free Tier"/></a>
+        <a href="https://ollama.com/"><img src="https://img.shields.io/badge/Ollama-Local%20Models-black" alt="Ollama"/></a>
       </p>
     </td>
   </tr>
@@ -32,10 +32,10 @@
 > This project is **not affiliated with or endorsed by** the original authors or Google Research.
 > The implementation is based on the publicly available paper and may differ from the original system.
 
-An agentic framework for generating publication-quality academic diagrams and statistical plots from text descriptions. Uses Google Gemini for both VLM and image generation.
+An agentic framework for generating publication-quality academic diagrams and statistical plots from text descriptions. Uses Ollama by default for both VLM and image generation.
 
 - Two-phase multi-agent pipeline with iterative refinement
-- Gemini-based VLM planning and image generation
+- Ollama-based VLM planning and image generation
 - CLI, Python API, and MCP server for IDE integration
 - Claude Code skills for `/generate-diagram`, `/generate-plot`, and `/evaluate-diagram`
 
@@ -50,7 +50,8 @@ An agentic framework for generating publication-quality academic diagrams and st
 ### Prerequisites
 
 - Python 3.10+
-- A Google Gemini API key (available at no cost from [Google AI Studio](https://makersuite.google.com/app/apikey))
+- Ollama server ([ollama.com](https://ollama.com/))
+- For `x/z-image-turbo`, use a macOS Ollama setup (Linux support may be unavailable depending on runner support)
 
 ### Step 1: Install
 
@@ -63,10 +64,10 @@ Or install from source for development:
 ```bash
 git clone https://github.com/llmsresearch/paperbanana.git
 cd paperbanana
-pip install -e ".[dev,google]"
+pip install -e ".[dev]"
 ```
 
-### Step 2: Get Your API Key
+### Step 2: Configure Ollama
 
 Run the interactive setup wizard:
 
@@ -74,13 +75,15 @@ Run the interactive setup wizard:
 paperbanana setup
 ```
 
-This opens your browser to get a Google Gemini API key from [Google AI Studio](https://makersuite.google.com/app/apikey) and saves it to `.env`.
+This configures Ollama settings in `.env`.
 
 Or set it up manually:
 
 ```bash
 cp .env.example .env
-# Edit .env and add: GOOGLE_API_KEY=your-key-here
+# Edit .env and ensure:
+# OLLAMA_BASE_URL=http://localhost:11434
+# OLLAMA_API_KEY=
 ```
 
 ### Step 3: Generate a Diagram
@@ -124,7 +127,7 @@ PaperBanana implements a two-phase multi-agent pipeline with 5 specialized agent
 
 **Phase 2 -- Iterative Refinement (3 rounds):**
 
-4. **Visualizer** renders the description into an image (Gemini 3 Pro for diagrams, Matplotlib code for plots)
+4. **Visualizer** renders the description into an image (Ollama image model for diagrams, Matplotlib code for plots)
 5. **Critic** evaluates the generated image against the source context and provides a revised description addressing any issues
 6. Steps 4-5 repeat for up to 3 iterations
 
@@ -132,8 +135,8 @@ PaperBanana implements a two-phase multi-agent pipeline with 5 specialized agent
 
 | Component | Provider | Model |
 |-----------|----------|-------|
-| VLM (planning, critique) | Google Gemini | `gemini-2.0-flash` |
-| Image Generation | Google Gemini | `gemini-3-pro-image-preview` |
+| VLM (planning, critique) | Ollama | `llama3.2-vision:11b` |
+| Image Generation | Ollama | `x/z-image-turbo` |
 
 ---
 
@@ -155,10 +158,10 @@ paperbanana generate \
 | `--caption` | `-c` | Figure caption / communicative intent (required) |
 | `--output` | `-o` | Output image path (default: auto-generated in `outputs/`) |
 | `--iterations` | `-n` | Number of Visualizer-Critic refinement rounds |
-| `--vlm-provider` | | VLM provider name (default: `gemini`) |
-| `--vlm-model` | | VLM model name (default: `gemini-2.0-flash`) |
-| `--image-provider` | | Image gen provider (default: `google_imagen`) |
-| `--image-model` | | Image gen model (default: `gemini-3-pro-image-preview`) |
+| `--vlm-provider` | | VLM provider name (default: `ollama`) |
+| `--vlm-model` | | VLM model name (default: `llama3.2-vision:11b`) |
+| `--image-provider` | | Image gen provider (default: `ollama`) |
+| `--image-model` | | Image gen model (default: `x/z-image-turbo`) |
 | `--config` | | Path to YAML config file (see `configs/config.yaml`) |
 
 ### `paperbanana plot` -- Statistical Plots
@@ -205,7 +208,7 @@ Scores on 4 dimensions (hierarchical aggregation per the paper):
 paperbanana setup
 ```
 
-Interactive wizard that walks you through obtaining a Google Gemini API key and saving it to `.env`.
+Interactive wizard that configures Ollama defaults and saves them to `.env`.
 
 ---
 
@@ -217,8 +220,8 @@ from paperbanana import PaperBananaPipeline, GenerationInput, DiagramType
 from paperbanana.core.config import Settings
 
 settings = Settings(
-    vlm_provider="gemini",
-    image_provider="google_imagen",
+    vlm_provider="ollama",
+    image_provider="ollama",
     refinement_iterations=3,
 )
 
@@ -249,7 +252,10 @@ PaperBanana includes an MCP server for use with Claude Code, Cursor, or any MCP-
     "paperbanana": {
       "command": "uvx",
       "args": ["--from", "paperbanana[mcp]", "paperbanana-mcp"],
-      "env": { "GOOGLE_API_KEY": "your-google-api-key" }
+      "env": {
+        "OLLAMA_BASE_URL": "http://localhost:11434",
+        "OLLAMA_API_KEY": ""
+      }
     }
   }
 }
@@ -281,12 +287,12 @@ Key settings:
 
 ```yaml
 vlm:
-  provider: gemini
-  model: gemini-2.0-flash
+  provider: ollama
+  model: llama3.2-vision:11b
 
 image:
-  provider: google_imagen
-  model: gemini-3-pro-image-preview
+  provider: ollama
+  model: x/z-image-turbo
 
 pipeline:
   num_retrieval_examples: 10
@@ -312,8 +318,8 @@ paperbanana/
 │   ├── core/          # Pipeline orchestration, types, config, utilities
 │   ├── agents/        # Retriever, Planner, Stylist, Visualizer, Critic
 │   ├── providers/     # VLM and image gen provider implementations
-│   │   ├── vlm/       # Gemini VLM provider
-│   │   └── image_gen/ # Gemini 3 Pro Image provider
+│   │   ├── vlm/       # VLM providers (Ollama, OpenAI, Gemini, OpenRouter)
+│   │   └── image_gen/ # Image providers (Ollama, OpenAI, Gemini, OpenRouter)
 │   ├── reference/     # Reference set management (13 curated examples)
 │   ├── guidelines/    # Style guidelines loader
 │   └── evaluation/    # VLM-as-Judge evaluation system
@@ -336,7 +342,7 @@ paperbanana/
 
 ```bash
 # Install with dev dependencies
-pip install -e ".[dev,google]"
+pip install -e ".[dev]"
 
 # Run tests
 pytest tests/ -v

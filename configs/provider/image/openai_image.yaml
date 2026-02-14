@@ -1,0 +1,9 @@
+# OpenAI Image Generation Provider
+type: openai_image
+priority: 1
+capabilities:
+  - text_to_image
+config:
+  model: gpt-image-1
+  base_url: ${OPENAI_BASE_URL}
+  api_key: ${OPENAI_API_KEY}

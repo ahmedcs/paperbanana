@@ -1,20 +1,20 @@
 # PaperBanana Default Configuration
-# Override via CLI: paperbanana generate --vlm-provider gemini --image-provider google_imagen
+# Override via CLI: paperbanana generate --vlm-provider ollama --image-provider ollama
 
 # Provider settings
 vlm:
-  provider: gemini
-  model: gemini-2.0-flash
+  provider: ollama
+  model: llama3.2-vision:11b
 
 image:
-  provider: google_imagen
-  model: gemini-3-pro-image-preview
+  provider: ollama
+  model: x/z-image-turbo
 
 # Pipeline settings
 pipeline:
-  num_retrieval_examples: 10
-  refinement_iterations: 3
-  output_resolution: "2k"   # 1k, 2k, 4k
+  num_retrieval_examples: 1 #10
+  refinement_iterations: 1 #3
+  output_resolution: "1k" #2k"   # 1k, 2k, 4k
   diagram_type: methodology  # methodology, statistical_plot
 
 # Reference set

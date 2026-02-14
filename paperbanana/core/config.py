@@ -13,15 +13,15 @@ from pydantic_settings import BaseSettings
 class VLMConfig(BaseSettings):
     """VLM provider configuration."""
 
-    provider: str = "gemini"
-    model: str = "gemini-2.0-flash"
+    provider: str = "ollama"
+    model: str = "llama3.2-vision:11b"
 
 
 class ImageConfig(BaseSettings):
     """Image generation provider configuration."""
 
-    provider: str = "google_imagen"
-    model: str = "gemini-3-pro-image-preview"
+    provider: str = "ollama"
+    model: str = "x/z-image-turbo"
 
 
 class PipelineConfig(BaseSettings):
@@ -53,10 +53,10 @@ class Settings(BaseSettings):
     """Main PaperBanana settings, loaded from env vars and config files."""
 
     # Provider settings
-    vlm_provider: str = "gemini"
-    vlm_model: str = "gemini-2.0-flash"
-    image_provider: str = "google_imagen"
-    image_model: str = "gemini-3-pro-image-preview"
+    vlm_provider: str = "ollama"
+    vlm_model: str = "llama3.2-vision:11b"
+    image_provider: str = "ollama"
+    image_model: str = "x/z-image-turbo"
 
     # Pipeline settings
     num_retrieval_examples: int = 10
@@ -74,6 +74,10 @@ class Settings(BaseSettings):
     # API Keys (loaded from environment)
     google_api_key: Optional[str] = Field(default=None, alias="GOOGLE_API_KEY")
     openrouter_api_key: Optional[str] = Field(default=None, alias="OPENROUTER_API_KEY")
+    openai_api_key: Optional[str] = Field(default=None, alias="OPENAI_API_KEY")
+    openai_base_url: str = Field(default="https://api.openai.com/v1", alias="OPENAI_BASE_URL")
+    ollama_base_url: str = Field(default="http://localhost:11434", alias="OLLAMA_BASE_URL")
+    ollama_api_key: Optional[str] = Field(default=None, alias="OLLAMA_API_KEY")
 
     # SSL
     skip_ssl_verification: bool = Field(default=False, alias="SKIP_SSL_VERIFICATION")
